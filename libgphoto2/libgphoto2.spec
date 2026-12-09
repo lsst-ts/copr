@@ -1,7 +1,7 @@
 %bcond_with gp2ddb
 
 %global udevdir %(pkg-config --variable=udevdir udev)
-%global port_version 0.12.1
+%global port_version 0.12.2
 
 Name:           libgphoto2
 Version:        2.5.34
@@ -13,9 +13,6 @@ URL:            https://www.gphoto.org/
 Source0:        https://downloads.sourceforge.net/gphoto/%{name}-%{version}.tar.bz2
 Patch1:         gphoto2-pkgcfg.patch
 Patch2:         gphoto2-device-return.patch
-# Upstream fix for GCC 14
-Patch3:         gphoto2-gcc14.patch
-Patch4:         gphoto2-libmtp.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
