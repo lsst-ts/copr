@@ -1,24 +1,27 @@
 %bcond_with gp2ddb
 
 %global udevdir %(pkg-config --variable=udevdir udev)
-%global port_version 0.12.0
+%global port_version 0.12.1
 
 Name:           libgphoto2
 Version:        2.5.34
 Release:        1%{?dist}
 Summary:        Library for accessing digital cameras
-# GPLV2+ for the main lib (due to exif.c) and most plugins, some plugins GPLv2
-License:        GPLv2+ and GPLv2
+License:        GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND BSD-3-Clause AND IJG-short AND (MIT OR Unlicense)
 URL:            http://www.gphoto.org/
 
 Source0:        http://downloads.sourceforge.net/gphoto/%{name}-%{version}.tar.bz2
 Patch1:         gphoto2-pkgcfg.patch
 Patch2:         gphoto2-device-return.patch
+# Upstream fix for GCC 14
+Patch3:         gphoto2-gcc14.patch
+Patch4:         gphoto2-libmtp.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  make
-BuildRequires:  systemd
+BuildRequires:  systemd-rpm-macros
+BuildRequires:  pkgconfig(udev)
 %if %{with gp2ddb}
 BuildRequires:  flex
 BuildRequires:  bison
@@ -32,9 +35,10 @@ BuildRequires:  pkgconfig(libexif)
 # -----------------------------------
 # libgphoto2_port
 # -----------------------------------
+%if !0%{?flatpak}
 BuildRequires:  lockdev-devel
+%endif
 BuildRequires:  pkgconfig(libusb-1.0)
-Requires:       lockdev
 # -----------------------------------
 
 # Temporarily required for patch3
@@ -92,7 +96,7 @@ sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool libgphot
 %install
 %make_install INSTALL="install -p" mandir=%{_mandir}
 
-pushd packaging/linux-hotplug/
+pushd packaging/generic/
   export LIBDIR=%{buildroot}%{_libdir}
   export CAMLIBS=%{buildroot}%{_libdir}/%{name}/%{version}
   export LD_LIBRARY_PATH=%{buildroot}%{_libdir}
@@ -121,6 +125,7 @@ cat libgphoto2*.lang >> %{name}.lang
 
 # https://fedoraproject.org/wiki/Packaging_tricks#With_.25doc
 mkdir __doc
+rm -rf %{buildroot}%{_pkgdocdir}_port/{AUTHORS,NEWS,README}
 mv %{buildroot}%{_pkgdocdir}/* __doc
 rm -rf %{buildroot}%{_pkgdocdir}
 rm -rf %{buildroot}%{_datadir}/libgphoto2_port/*/vcamera/
@@ -157,12 +162,48 @@ rm -rf %{buildroot}%{_datadir}/libgphoto2_port/*/vcamera/
 %{_mandir}/man3/%{name}_port.3*
 
 %changelog
-* Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 2.5.27-3
-- Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
-  Related: rhbz#1991688
+* Tue Jan 27 2026 Josef Ridky <jridky@redhat.com> - 2.5.30-10
+- fix bluetooth issue with libmtp (RHEL-141270)
 
-* Fri Apr 16 2021 Mohan Boddu <mboddu@redhat.com> - 2.5.27-2
-- Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
+* Tue Oct 29 2024 Troy Dawson <tdawson@redhat.com> - 2.5.30-9
+- Bump release for October 2024 mass rebuild:
+  Resolves: RHEL-64018
+
+* Mon Jun 24 2024 Troy Dawson <tdawson@redhat.com> - 2.5.30-8
+- Bump release for June 2024 mass rebuild
+
+* Thu Jan 25 2024 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.30-7
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_40_Mass_Rebuild
+
+* Sun Jan 21 2024 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.30-6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_40_Mass_Rebuild
+
+* Thu Jul 20 2023 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.30-5
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_39_Mass_Rebuild
+
+* Thu Jan 19 2023 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.30-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_38_Mass_Rebuild
+
+* Thu Jul 21 2022 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.30-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_37_Mass_Rebuild
+
+* Thu Jul 07 2022 Josef Ridky <jridky@redhat.com> - 2.5.30-2
+- Spec bump
+
+* Thu Jul 07 2022 Josef Ridky <jridky@redhat.com> - 2.5.30-1
+- New upstream release 2.5.30 (#2103339)
+
+* Thu Mar 10 2022 Josef Ridky <jridky@redhat.com> - 2.5.29-1
+- New upstream release 2.5.29 (#2036612)
+
+* Thu Jan 20 2022 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.27-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_36_Mass_Rebuild
+
+* Wed Oct 06 2021 Kalev Lember <klember@redhat.com> - 2.5.27-3
+- Don't use lockdev for flatpak builds
+
+* Thu Jul 22 2021 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.27-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_35_Mass_Rebuild
 
 * Wed Mar 10 2021 Josef Ridky <jridky@redhat.com> - 2.5.27-1
 - New upstream release 2.5.27 (#1931187)
