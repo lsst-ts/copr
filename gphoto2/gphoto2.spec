@@ -1,5 +1,5 @@
 Name:           gphoto2
-Version:        2.5.27
+Version:        2.5.32
 Release:        1%{?dist}
 Summary:        Command line interface to libgphoto2
 License:        LGPL
