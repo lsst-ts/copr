@@ -1,11 +1,14 @@
 Name:           libschemaregistry
-Version:        0.1.0
+Version:        0.1.4
 Release:        1%{?dist}
 Summary:        C++ Schema Registry client library for Confluent Schema Registry
 
 License:        Apache-2.0
 URL:            https://github.com/confluentinc/libschemaregistry
-Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/%{version}.tar.gz
+
+Patch0:         0001-fix-jsontest.patch
+Patch1:         0002-fix-avro-cpp-target.patch
 
 BuildRequires:  cmake >= 3.22
 BuildRequires:  gcc-c++

@@ -39,7 +39,7 @@ Header files and CMake configuration files for %{name}.
 %doc README.md
 %{_includedir}/jsoncons/
 %{_includedir}/jsoncons_ext/
-%{_datadir}/cmake/jsoncons/
+%{_libdir}/cmake/jsoncons/
 
 %changelog
 * Mon Dec 21 2026 Petr Kubánek <petr.kubanek@noirlab.edu> - 1.3.2-1
